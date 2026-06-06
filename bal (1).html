@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Louise, une question...</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@400;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --silver: #C8D0D8;
+    --silver-light: #E8EDF2;
+    --navy: #0B1120;
+    --white: #F4F6F8;
+    --gold: #B8963E;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: linear-gradient(160deg, #0B1120 0%, #0d1a2e 50%, #080d18 100%);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden; min-height: 100vh;
+  }
+  #bg-canvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .jul-sign {
+    position:fixed; font-size:1.6rem; pointer-events:none; z-index:1;
+    animation: floatJul var(--d) ease-in-out infinite; opacity:0.08;
+  }
+  @keyframes floatJul {
+    0%,100% { transform:translateY(0) rotate(-3deg); opacity:0.06; }
+    50% { transform:translateY(-16px) rotate(3deg); opacity:0.13; }
+  }
+  .scene {
+    position:relative; z-index:2; min-height:100vh;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:1rem;
+  }
+  .card {
+    background: linear-gradient(145deg, rgba(200,208,216,0.07) 0%, rgba(11,17,32,0.6) 100%);
+    border: 1px solid rgba(200,208,216,0.18);
+    border-radius:4px; padding:1.8rem 1.4rem; max-width:440px; width:100%;
+    text-align:center; backdrop-filter:blur(24px);
+    box-shadow: 0 0 0 1px rgba(200,208,216,0.06), 0 2px 0 0 rgba(200,208,216,0.15), 0 32px 80px rgba(0,0,0,0.7);
+    animation: cardIn 0.9s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    transform:scale(0.9) translateY(24px); opacity:0;
+    position:relative;
+  }
+  .card::before, .card::after {
+    content:''; position:absolute; width:18px; height:18px;
+    border-color: rgba(200,208,216,0.3); border-style:solid;
+  }
+  .card::before { top:12px; left:12px; border-width:1px 0 0 1px; }
+  .card::after  { bottom:12px; right:12px; border-width:0 1px 1px 0; }
+  @keyframes cardIn { to { transform:scale(1) translateY(0); opacity:1; } }
+  .card-top-deco {
+    display:flex; align-items:center; justify-content:center; gap:1rem;
+    margin-bottom:1.4rem;
+  }
+  .deco-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(200,208,216,0.25)); }
+  .deco-line.r { background:linear-gradient(270deg,transparent,rgba(200,208,216,0.25)); }
+  .jul-logo {
+    font-size:2.2rem; display:block; margin-bottom:0.5rem;
+    animation:bounce 3s ease-in-out infinite;
+    filter:drop-shadow(0 0 10px rgba(200,208,216,0.2));
+  }
+  @keyframes bounce {
+    0%,100% { transform:translateY(0); }
+    50% { transform:translateY(-7px); }
+  }
+  .label {
+    font-family:'Inter', sans-serif;
+    font-size:0.65rem; letter-spacing:0.4em; text-transform:uppercase;
+    color:rgba(200,208,216,0.45); margin-bottom:1rem; font-weight:500;
+  }
+  h1 {
+    font-family:'Playfair Display', serif;
+    font-size:clamp(1.6rem,4.5vw,2.3rem); color:var(--white);
+    line-height:1.3; font-weight:700;
+  }
+  h1 .highlight {
+    color:var(--silver-light); display:block;
+    font-size:clamp(1.2rem,3.5vw,1.85rem); font-weight:400; font-style:italic;
+    margin-top:0.3rem;
+  }
+  .divider {
+    display:flex; align-items:center; justify-content:center;
+    gap:0.6rem; margin:0.8rem auto;
+  }
+  .divider::before, .divider::after {
+    content:''; flex:1; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(200,208,216,0.18));
+  }
+  .divider::after { background:linear-gradient(270deg,transparent,rgba(200,208,216,0.18)); }
+  .divider-icon { color:rgba(200,208,216,0.3); font-size:0.55rem; letter-spacing:0.3em; }
+  .btn {
+    padding:0.75rem 1.8rem;
+    font-family:'Inter',sans-serif; font-size:0.85rem; font-weight:700;
+    cursor:pointer; border:none; border-radius:3px;
+    letter-spacing:0.1em; text-transform:uppercase;
+  }
+  .btn-yes {
+    background: var(--silver-light); color: var(--navy);
+    box-shadow: 0 4px 20px rgba(200,208,216,0.15), inset 0 1px 0 rgba(255,255,255,0.5);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-yes:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(200,208,216,0.25); }
+  .btn-no {
+    background: transparent; color:rgba(200,208,216,0.28);
+    border:1px solid rgba(200,208,216,0.1); font-size:0.78rem; font-weight:600;
+    position:fixed; z-index:9999; border-radius:3px; letter-spacing:0.06em;
+    transition: left 0.3s cubic-bezier(0.34,1.56,0.64,1), top 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .screen { display:none; animation:fadeIn 0.45s ease; }
+  .screen.active { display:block; }
+  @keyframes fadeIn {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .big-emoji { font-size:2.4rem; display:block; margin-bottom:0.6rem; animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes popIn { from { transform:scale(0) rotate(-10deg); } to { transform:scale(1) rotate(0); } }
+  .answer-title {
+    font-family:'Playfair Display',serif; font-size:1.6rem;
+    color:var(--white); margin-bottom:0.6rem; font-weight:700;
+  }
+  .answer-sub { color:rgba(200,208,216,0.55); font-size:0.92rem; line-height:1.7; }
+  #football-canvas { display:block; margin:1rem auto; border-radius:4px; background:#1a5c1a; }
+  .goal-text {
+    font-family:'Bebas Neue', sans-serif;
+    font-size:2.6rem; color:var(--silver-light); display:none;
+    animation: goalShake 0.45s ease infinite;
+    text-shadow: 0 0 30px rgba(232,237,242,0.5), 2px 2px 0 rgba(0,0,0,0.5);
+    letter-spacing:0.15em;
+  }
+  @keyframes goalShake {
+    0%,100% { transform:translateX(0) scale(1); }
+    25% { transform:translateX(-5px) scale(1.04); }
+    75% { transform:translateX(5px) scale(1.06); }
+  }
+  .couple-text {
+    font-family:'Playfair Display',serif; font-size:1rem;
+    color:var(--white); margin-top:0.6rem; display:none; font-style:italic;
+  }
+  .couple-text span { color:var(--silver-light); font-weight:700; font-style:normal; }
+  .sad-btn-row { display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap; margin-top:0.8rem; }
+  .two-yes-row { display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap; margin-top:1rem; }
+  .btn-yes2 {
+    padding:0.75rem 1.6rem; border-radius:3px;
+    font-family:'Inter',sans-serif; font-size:0.85rem; font-weight:700;
+    cursor:pointer; border:none; text-transform:uppercase; letter-spacing:0.08em;
+    background:var(--silver-light); color:var(--navy);
+    box-shadow:0 4px 16px rgba(200,208,216,0.15); transition:transform 0.15s;
+  }
+  .btn-yes2:hover { transform:translateY(-2px); }
+  .btn-secret-no {
+    position:fixed; bottom:6px; right:6px;
+    background:transparent; border:none;
+    color:rgba(255,255,255,0.03); font-size:0.5rem;
+    cursor:pointer; z-index:500; padding:4px; font-family:'Inter',sans-serif;
+  }
+  .btn-secret-no:hover { color:rgba(255,255,255,0.1); }
+  #fw-canvas { position:fixed; inset:0; pointer-events:none; z-index:900; }
+
+  /* MOBILE ADJUSTMENTS */
+  @media (max-width: 480px) {
+    .card { padding:1.4rem 1.1rem; }
+    h1 { font-size:1.35rem; }
+    h1 .highlight { font-size:1.15rem; }
+    .label { font-size:0.6rem; margin-bottom:0.7rem; }
+    .btn { padding:0.65rem 1.3rem; font-size:0.8rem; }
+    .btn-yes2 { padding:0.65rem 1.1rem; font-size:0.8rem; }
+    .answer-sub { font-size:0.85rem; }
+    .divider-icon { font-size:0.5rem; }
+    .card-top-deco { margin-bottom:0.8rem; }
+    .jul-logo { font-size:2rem; margin-bottom:0.4rem; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<canvas id="fw-canvas"></canvas>
+
+<div class="scene">
+  <div class="card" id="mainCard">
+
+    <!-- SCREEN 1: La question -->
+    <div class="screen active" id="screen-ask">
+      <div class="card-top-deco">
+        <span class="deco-line"></span>
+        <span style="color:rgba(200,208,216,0.3);font-size:0.55rem;letter-spacing:0.3em">◆</span>
+        <span class="deco-line r"></span>
+      </div>
+      <span class="jul-logo">🤙</span>
+      <p class="label">Louise</p>
+      <h1>Accepterais-tu de me faire<span class="highlight">l'honneur de m'accompagner au bal le 26 Juin ?</span></h1>
+      <div class="divider"><span class="divider-icon">◆ ◆ ◆</span></div>
+      <div style="margin-top:1rem">
+        <button class="btn btn-yes" id="yesBtn" onclick="sayYes()">✨ Oui, c'est validé !</button>
+      </div>
+      <!-- noBtn is injected via JS as fixed -->
+    </div>
+
+    <!-- SCREEN 2: Football + feux d'artifice -->
+    <div class="screen" id="screen-yes">
+      <canvas id="football-canvas" id="football-canvas"></canvas>
+      <p class="goal-text" id="goalText">⚽ GOOOOAL !!!</p>
+      <div class="divider" style="margin-top:1rem"><span class="divider-icon">◆ ◆ ◆</span></div>
+      <p class="couple-text" id="coupleText">Félicitations — <span>Réïs et Louise vont au bal ensemble !</span></p>
+    </div>
+
+    <!-- SCREEN 3: Triste (après 4 esquives) -->
+    <div class="screen" id="screen-sad">
+      <span class="big-emoji">🥲</span>
+      <h1 class="answer-title">Tu me rends triste...</h1>
+      <div class="divider"><span class="divider-icon">◆ ◆ ◆</span></div>
+      <p class="answer-sub" style="margin-bottom:0.5rem">J'ai déjà perdu la LDC, deux défaites ça ferait beaucoup</p>
+      <div class="sad-btn-row">
+        <button class="btn btn-yes" onclick="sayYes()">Oui finalement !</button>
+        <button class="btn btn-no" id="noBtn2" style="position:relative;z-index:10;left:auto;top:auto" onclick="noClicked2()">Non toujours...</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: Forcé -->
+    <div class="screen" id="screen-forced">
+      <span class="big-emoji">😂🤙</span>
+      <h1 class="answer-title">T'as vraiment essayé...</h1>
+      <div class="divider"><span class="divider-icon">◆ ◆ ◆</span></div>
+      <p class="answer-sub" style="margin-bottom:0.5rem">
+        Le bouton "Non" n'existe plus.<br>
+        <strong style="color:var(--gold-light)">C'est oui ou c'est oui. 😎</strong>
+      </p>
+      <div class="two-yes-row">
+        <button class="btn-yes2" onclick="sayYes()">✅ Oui, je viens !</button>
+        <button class="btn-yes2" onclick="sayYes()">🤙 Oui carrément !</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: Dommage (bouton secret) -->
+    <div class="screen" id="screen-dommage">
+      <span class="big-emoji">😔</span>
+      <h1 class="answer-title">Dommage...</h1>
+      <div class="divider"><span class="divider-icon">◆ ◆ ◆</span></div>
+    </div>
+
+  </div>
+</div>
+
+<button class="btn-secret-no" id="secretNoBtn" onclick="secretNo()" style="display:none">non</button>
+
+<script>
+// ===== STARS BACKGROUND =====
+const bgCanvas = document.getElementById('bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+let bgW, bgH;
+function resizeBg() { bgW = bgCanvas.width = window.innerWidth; bgH = bgCanvas.height = window.innerHeight; }
+resizeBg(); window.addEventListener('resize', resizeBg);
+const stars = [];
+for(let i=0;i<180;i++) stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.5+0.3,a:Math.random(),da:(Math.random()*0.004+0.001)*(Math.random()>0.5?1:-1)});
+function drawBg() {
+  bgCtx.clearRect(0,0,bgW,bgH);
+  stars.forEach(s => {
+    s.a += s.da; if(s.a>1||s.a<0.1) s.da*=-1;
+    bgCtx.save(); bgCtx.globalAlpha=s.a*0.8; bgCtx.fillStyle='#f5f0e8';
+    bgCtx.beginPath(); bgCtx.arc(s.x*bgW,s.y*bgH,s.r,0,Math.PI*2); bgCtx.fill(); bgCtx.restore();
+  });
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+// Jul signs
+[{l:'4%',t:'8%',d:'4.5s',dl:'0s'},{l:'88%',t:'12%',d:'5s',dl:'1.2s'},
+ {l:'12%',t:'78%',d:'6s',dl:'2s'},{l:'82%',t:'72%',d:'4s',dl:'0.6s'},
+ {l:'48%',t:'4%',d:'5.5s',dl:'1.8s'},{l:'28%',t:'88%',d:'4.2s',dl:'3s'}]
+.forEach(p => {
+  const el=document.createElement('div'); el.className='jul-sign'; el.textContent='🤙';
+  el.style.cssText=`left:${p.l};top:${p.t};--d:${p.d};animation-delay:${p.dl}`;
+  document.body.appendChild(el);
+});
+
+// ===== NO BUTTON (fixed, always on top) =====
+let noAttempts = 0;
+const yesBtn = document.getElementById('yesBtn');
+
+// Create noBtn dynamically as fixed
+const noBtn = document.createElement('button');
+noBtn.className = 'btn btn-no';
+noBtn.textContent = 'Non...';
+noBtn.id = 'noBtn';
+document.body.appendChild(noBtn);
+
+function positionNoBtnInitial() {
+  const yr = yesBtn.getBoundingClientRect();
+  noBtn.style.left = (yr.right + 14) + 'px';
+  noBtn.style.top = yr.top + 'px';
+}
+setTimeout(positionNoBtnInitial, 1050);
+window.addEventListener('resize', () => { if(noAttempts === 0) positionNoBtnInitial(); });
+
+function dodgeBtn() {
+  if(noAttempts >= 4) return;
+  const bw = noBtn.offsetWidth || 90;
+  const bh = noBtn.offsetHeight || 42;
+  const margin = 16;
+  const yr = yesBtn.getBoundingClientRect();
+  let nx, ny, tries = 0;
+  do {
+    nx = margin + Math.floor(Math.random() * (window.innerWidth - bw - margin * 2));
+    ny = margin + Math.floor(Math.random() * (window.innerHeight - bh - margin * 2));
+    tries++;
+    const overlap = nx < yr.right + 30 && nx + bw > yr.left - 30 && ny < yr.bottom + 30 && ny + bh > yr.top - 30;
+    if (!overlap || tries > 30) break;
+  } while (true);
+  noBtn.style.left = nx + 'px';
+  noBtn.style.top = ny + 'px';
+}
+
+// Hover = dodge and count. After 4 dodges, button stays put so she can click it.
+noBtn.addEventListener('mouseenter', () => {
+  if(noAttempts < 4) {
+    noAttempts++;
+    dodgeBtn();
+  }
+});
+
+// Touch: each tap = one dodge. After 4 taps, show sad screen.
+noBtn.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  noAttempts++;
+  if(noAttempts < 4) {
+    dodgeBtn();
+  } else {
+    noBtn.style.display = 'none';
+    showScreen('screen-sad');
+  }
+}, {passive:false});
+
+// Click (desktop): only fires after 4 hovers stopped moving the button
+noBtn.addEventListener('click', () => {
+  if(noAttempts >= 4) {
+    noBtn.style.display = 'none';
+    showScreen('screen-sad');
+  }
+});
+
+function noClicked2() {
+  document.getElementById('noBtn2').style.display='none';
+  showScreen('screen-forced');
+  setTimeout(()=>{ document.getElementById('secretNoBtn').style.display='block'; }, 500);
+}
+function secretNo() {
+  document.getElementById('secretNoBtn').style.display='none';
+  showScreen('screen-dommage');
+}
+
+// ===== SAY YES =====
+function sayYes() {
+  noBtn.style.display='none';
+  document.getElementById('secretNoBtn').style.display='none';
+  showScreen('screen-yes');
+  startFootball();
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===== FOOTBALL ANIMATION =====
+function startFootball() {
+  const canvas = document.getElementById('football-canvas');
+  const ctx = canvas.getContext('2d');
+  // Responsive: fill card width
+  const cardW = document.getElementById('mainCard').offsetWidth - 28;
+  canvas.width = Math.min(cardW, 340);
+  canvas.height = Math.round(canvas.width * 0.58);
+  const W = canvas.width, H = canvas.height;
+
+  // State
+  let phase = 'run'; // run -> kick -> fly -> goal
+  let playerX = 30;
+  let ballX = 60, ballY = H - 30;
+  let ballVx = 0, ballVy = 0;
+  let keeperX = W - 60, keeperY = H/2 - 30;
+  let keeperDir = 1;
+  let frame = 0;
+  let done = false;
+
+  function drawField() {
+    // Grass
+    ctx.fillStyle = '#2d8a2d'; ctx.fillRect(0,0,W,H);
+    // Lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1;
+    ctx.strokeRect(5,5,W-10,H-10);
+    ctx.beginPath(); ctx.moveTo(W/2,5); ctx.lineTo(W/2,H-5); ctx.stroke();
+    // Goal (right)
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.strokeRect(W-20, H/2-40, 18, 80);
+  }
+
+  function drawKeeper(x, y) {
+    ctx.fillStyle = '#ff6600';
+    ctx.fillRect(x-8, y, 16, 30); // body
+    ctx.fillStyle = '#ffe0b2';
+    ctx.beginPath(); ctx.arc(x, y-8, 10, 0, Math.PI*2); ctx.fill(); // head
+    // Arms
+    ctx.strokeStyle='#ff6600'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(x-8,y+10); ctx.lineTo(x-20,y+5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+8,y+10); ctx.lineTo(x+20,y+5); ctx.stroke();
+  }
+
+  function drawPlayer(x, running) {
+    const legSwing = running ? Math.sin(frame*0.3)*15 : 0;
+    ctx.fillStyle = '#1a3a6b';
+    ctx.fillRect(x-8, H-50, 16, 30);
+    ctx.fillStyle = '#ffe0b2';
+    ctx.beginPath(); ctx.arc(x, H-58, 10, 0, Math.PI*2); ctx.fill();
+    // Legs
+    ctx.strokeStyle='#1a3a6b'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(x-4,H-20); ctx.lineTo(x-4+legSwing,H-2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+4,H-20); ctx.lineTo(x+4-legSwing,H-2); ctx.stroke();
+  }
+
+  function drawBall(x, y) {
+    ctx.fillStyle='#fff'; ctx.strokeStyle='#222'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(x,y,8,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#222';
+    ctx.beginPath(); ctx.arc(x-2,y-2,3,0,Math.PI*2); ctx.fill();
+  }
+
+  function animate() {
+    if(done) return;
+    frame++;
+    ctx.clearRect(0,0,W,H);
+    drawField();
+
+    if(phase === 'run') {
+      playerX += 2.5;
+      ballX = playerX + 28;
+      keeperX = W-60 + Math.sin(frame*0.08)*20;
+      keeperY = H/2 - 30 + Math.sin(frame*0.06)*15;
+      if(playerX > W/2 - 40) {
+        phase = 'kick';
+        ballVx = 7; ballVy = -4;
+      }
+    } else if(phase === 'kick') {
+      ballX += ballVx; ballY += ballVy; ballVy += 0.18;
+      keeperX = W-60 + Math.sin(frame*0.08)*20;
+      // Keeper dives wrong way
+      keeperY += 4;
+      if(ballX > W - 22 && ballY > H/2 - 44 && ballY < H/2 + 44) {
+        phase = 'goal';
+      }
+      if(ballY > H - 20) ballY = H - 20;
+    } else if(phase === 'goal') {
+      done = true;
+      // Show GOAL text and fireworks
+      document.getElementById('goalText').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('coupleText').style.display = 'block';
+        launchFireworks();
+        playFireworkSound();
+      }, 1200);
+      return;
+    }
+
+    drawKeeper(keeperX, keeperY);
+    drawPlayer(playerX, phase === 'run');
+    drawBall(ballX, ballY);
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// ===== FIREWORK SOUND =====
+function playFireworkSound() {
+  try {
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    function boom(t,freq,dur) {
+      const buf=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate);
+      const d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,0.5);
+      const src=ctx.createBufferSource(); src.buffer=buf;
+      const f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq; f.Q.value=0.5;
+      const g=ctx.createGain();
+      src.connect(f); f.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.7,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+      src.start(t); src.stop(t+dur);
+    }
+    function whistle(t) {
+      const o=ctx.createOscillator(); const g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.setValueAtTime(350,t); o.frequency.exponentialRampToValueAtTime(1100,t+0.4);
+      g.gain.setValueAtTime(0.12,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.4);
+      o.start(t); o.stop(t+0.4);
+    }
+    const now=ctx.currentTime+0.1;
+    [0,0.5,0.85,1.3,1.7,2.1,2.6,3.0].forEach(dt=>{
+      whistle(now+dt);
+      boom(now+dt+0.35,150+Math.random()*500,0.5+Math.random()*0.3);
+    });
+  } catch(e){}
+}
+
+// ===== FIREWORKS VISUAL =====
+const fwCanvas=document.getElementById('fw-canvas');
+const fwCtx=fwCanvas.getContext('2d');
+fwCanvas.width=window.innerWidth; fwCanvas.height=window.innerHeight;
+window.addEventListener('resize',()=>{fwCanvas.width=window.innerWidth;fwCanvas.height=window.innerHeight;});
+const particles=[];
+let fwRunning=false;
+function createBurst(x,y){
+  const colors=['#C9A84C','#E8C97A','#ffffff','#d4c5f9','#a78bfa','#fde68a'];
+  for(let i=0;i<80;i++){
+    const angle=(Math.PI*2/80)*i+Math.random()*0.25;
+    const speed=Math.random()*7+2;
+    particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+      color:colors[Math.floor(Math.random()*colors.length)],life:1,size:Math.random()*3.5+1,gravity:0.1,
+      text:Math.random()>0.9?'🤙':null});
+  }
+}
+function drawFireworks(){
+  fwCtx.fillStyle='rgba(0,0,0,0.14)'; fwCtx.fillRect(0,0,fwCanvas.width,fwCanvas.height);
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.x+=p.vx;p.y+=p.vy;p.vy+=p.gravity;p.vx*=0.98;p.life-=0.013;
+    if(p.life<=0){particles.splice(i,1);continue;}
+    fwCtx.save();fwCtx.globalAlpha=p.life;
+    if(p.text){fwCtx.font='1.1rem serif';fwCtx.textAlign='center';fwCtx.fillText(p.text,p.x,p.y);}
+    else{fwCtx.fillStyle=p.color;fwCtx.shadowColor=p.color;fwCtx.shadowBlur=6;fwCtx.beginPath();fwCtx.arc(p.x,p.y,p.size,0,Math.PI*2);fwCtx.fill();}
+    fwCtx.restore();
+  }
+  if(fwRunning||particles.length>0) requestAnimationFrame(drawFireworks);
+  else fwCtx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+}
+function launchFireworks(){
+  fwRunning=true; fwCanvas.width=window.innerWidth; fwCanvas.height=window.innerHeight;
+  let count=0;
+  const iv=setInterval(()=>{
+    createBurst(Math.random()*fwCanvas.width,Math.random()*fwCanvas.height*0.7);
+    if(++count>=14){clearInterval(iv);setTimeout(()=>{fwRunning=false;},3000);}
+  },280);
+  drawFireworks();
+}
+</script>
+</body>
+</html>
